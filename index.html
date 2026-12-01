@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ontology Hands-on: 온톨로지 스택 빌더로 에이전트 만들기</title>
+  <style>
+
+    :root {
+      --sf-blue: #29B5E8;
+      --sf-dark: #11567F;
+      --sf-light-bg: #F6FBFF;
+      --sf-border: #D6EAF8;
+      --code-bg: #1E1E2E;
+      --code-fg: #CDD6F4;
+      --note-bg: #EFF9FF;
+      --note-border: #29B5E8;
+      --table-head: #E8F4FD;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', 'Apple SD Gothic Neo', sans-serif;
+      line-height: 1.8;
+      color: #1A1A2E;
+      background: #FFFFFF;
+    }
+    .page-header {
+      background: linear-gradient(135deg, var(--sf-dark) 0%, #1B75BC 60%, var(--sf-blue) 100%);
+      color: white;
+      padding: 56px 40px 48px;
+      text-align: center;
+    }
+    .page-header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.4);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+    .page-header h1 { font-size: 2.4rem; font-weight: 700; margin-bottom: 10px; }
+    .page-header .authors { font-size: 14px; opacity: 0.8; }
+    .container { max-width: 920px; margin: 0 auto; padding: 48px 32px 80px; }
+    .toc {
+      background: var(--sf-light-bg);
+      border: 1px solid var(--sf-border);
+      border-radius: 10px;
+      padding: 28px 32px;
+      margin-bottom: 56px;
+    }
+    .toc h2 { font-size: 1rem; color: var(--sf-dark); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+    .toc ol { padding-left: 22px; }
+    .toc li { margin: 6px 0; }
+    .toc a { color: var(--sf-dark); text-decoration: none; font-size: 15px; }
+    .toc a:hover { text-decoration: underline; color: var(--sf-blue); }
+    section { margin-bottom: 60px; }
+    h2 { font-size: 1.75rem; color: var(--sf-dark); border-bottom: 3px solid var(--sf-blue); padding-bottom: 10px; margin-bottom: 24px; margin-top: 56px; }
+    section:first-of-type h2 { margin-top: 0; }
+    h3 { font-size: 1.25rem; color: #1B4F72; margin-top: 36px; margin-bottom: 14px; }
+    h4 { font-size: 1.05rem; color: #1A1A2E; margin-top: 24px; margin-bottom: 10px; }
+    p { margin-bottom: 16px; }
+    a { color: var(--sf-dark); text-decoration: underline; text-underline-offset: 3px; }
+    a:hover { color: var(--sf-blue); }
+    ul, ol { padding-left: 24px; margin-bottom: 16px; }
+    li { margin: 6px 0; }
+    pre {
+      background: var(--code-bg); color: var(--code-fg); border-radius: 8px;
+      padding: 20px 24px; overflow-x: auto; position: relative;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 13.5px; line-height: 1.7; margin: 16px 0 24px;
+    }
+    code { background: #EBF5FB; color: #1A5276; border-radius: 4px; padding: 2px 6px; font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 0.88em; }
+    pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+    .note { background: var(--note-bg); border-left: 4px solid var(--note-border); border-radius: 0 8px 8px 0; padding: 16px 20px; margin: 20px 0; font-size: 14.5px; }
+    .note strong { color: var(--sf-dark); }
+    .table-wrap { overflow-x: auto; margin: 20px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+    thead th { background: var(--table-head); color: var(--sf-dark); font-weight: 600; padding: 12px 16px; text-align: left; border: 1px solid var(--sf-border); }
+    tbody td { padding: 11px 16px; border: 1px solid var(--sf-border); vertical-align: top; }
+    tbody tr:nth-child(even) td { background: #FAFCFF; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin: 24px 0; }
+    .summary-card { background: var(--sf-light-bg); border: 1px solid var(--sf-border); border-radius: 10px; padding: 22px; }
+    .summary-card h4 { margin-top: 0; color: var(--sf-dark); }
+    .copy-btn { position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; color: #CDD6F4; font-size: 12px; padding: 4px 10px; cursor: pointer; }
+    .copy-btn:hover { background: rgba(255,255,255,0.22); color: #fff; }
+    img { max-width: 100%; border-radius: 8px; margin: 16px 0; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+    footer { text-align: center; color: #888; font-size: 13px; padding: 32px 24px; border-top: 1px solid var(--sf-border); margin-top: 40px; }
+    .step-label { display: inline-block; background: var(--sf-blue); color: white; border-radius: 6px; padding: 2px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 8px; }
+  
+    .dl-btn { display: inline-block; background: var(--sf-dark); color: #fff; text-decoration: none; border-radius: 6px; padding: 8px 14px; font-size: 14px; margin: 4px 6px 0 0; }
+    .dl-btn:hover { background: var(--sf-blue); color: #fff; }
+    .dl-btn.secondary { background: #fff; color: var(--sf-dark); border: 1px solid var(--sf-dark); }
+    .header-dl { margin-top: 22px; }
+    .header-dl a { display: inline-block; color: #fff; border: 1px solid rgba(255,255,255,0.6); border-radius: 20px; padding: 6px 16px; margin: 4px; font-size: 14px; text-decoration: none; }
+    .header-dl a:hover { background: rgba(255,255,255,0.2); color: #fff; }
+    figure { margin: 24px 0; }
+    figcaption { font-size: 13.5px; color: #5A6B7B; text-align: center; margin-top: -6px; }
+    blockquote { background: var(--note-bg); border-left: 4px solid var(--note-border); border-radius: 0 8px 8px 0; padding: 12px 18px; margin: 16px 0; font-size: 14.5px; }
+    blockquote p { margin: 0; }
+
+  </style>
+</head>
+<body>
+
+<header class="page-header">
+  <span class="badge">핸즈온 가이드</span>
+  <h1>Ontology Hands-on</h1>
+  <p style="font-size:1.1rem; margin-bottom:8px;">리테일 + 공급망 데이터로 온톨로지와 Cortex Agent 만들기</p>
+  <p class="authors">작성자: Kyusang Lee &nbsp;|&nbsp; 본 문서는 CoCo Desktop을 활용하여 작성되었습니다.</p>
+  <div class="header-dl">
+    <a href="downloads/ontology_handson_data.zip" download>CSV 데이터</a>
+    <a href="downloads/ontology_handson.ipynb" download>노트북</a>
+    <a href="downloads/ontology_handson_deck.pptx" download>슬라이드</a>
+  </div>
+</header>
+
+<div class="container">
+
+  <nav class="toc">
+    <h2>목차</h2>
+    <ol>
+      <li><a href="#overview">개요</a></li>
+      <li><a href="#downloads">실습 자료 다운로드</a></li>
+      <li><a href="#data">온톨로지와 실습 데이터</a></li>
+      <li><a href="#load">CSV 적재</a></li>
+      <li><a href="#skill">ontology-stack-builder로 온톨로지 구성</a></li>
+      <li><a href="#objects">스킬이 만든 객체</a></li>
+      <li><a href="#semantic">시맨틱 뷰 4개</a></li>
+      <li><a href="#agent">Cortex Agent</a></li>
+      <li><a href="#app">Snowflake App Runtime (개념)</a></li>
+      <li><a href="#cleanup">정리 및 리소스</a></li>
+    </ol>
+  </nav>
+
+  <section id="overview">
+    <h2>개요</h2>
+
+<p>이 핸즈온 랩에서는 리테일과 공급망 데이터(CSV 13개)를 Snowflake에 적재하고,
+Cortex Code의 <code>ontology-stack-builder</code> 스킬로 <strong>온톨로지 전체 스택</strong>을 구성합니다.
+마지막으로 온톨로지 위에서 자연어 질문에 답하는 <strong>Cortex Agent</strong>를 만들고 직접 질문해 봅니다.</p>
+<h3>학습 내용</h3>
+<ul>
+  <li>온톨로지(클래스, 관계, 상속, 전이 관계)의 개념과 테이블 조인 방식과의 차이</li>
+  <li>CSV를 스테이지에 올리고 <code>COPY INTO</code>로 적재하는 방법</li>
+  <li><code>ontology-stack-builder</code> 스킬의 단계별 승인 워크플로 (Phase 1~7)</li>
+  <li>KG 테이블, 메타데이터, 추상 뷰, 시맨틱 뷰, 에이전트로 이어지는 5계층 구조</li>
+  <li>질문 유형에 따라 시맨틱 뷰와 그래프 도구를 골라 쓰는 에이전트 라우팅</li>
+</ul>
+<h3>구축할 것들</h3>
+<ul>
+  <li><code>ONTOLOGY_HANDSON.HANDSON</code> 스키마의 원천 테이블 13개</li>
+  <li>지식 그래프 <code>KG_NODE</code>(14,045) / <code>KG_EDGE</code>(25,706)와 개념 뷰, 메타데이터, 추상 뷰</li>
+  <li>용도가 다른 시맨틱 뷰 4개와 도구 8개를 가진 <code>RETAIL_SCM_AGENT</code></li>
+</ul>
+<h3>사전 요구사항</h3>
+<ul>
+  <li>Snowflake 계정 (<code>CREATE DATABASE</code> 권한이 있는 역할, 웨어하우스)</li>
+  <li>Cortex Code (Desktop 또는 CLI)와 <code>ontology-stack-builder</code> 스킬</li>
+  <li>SQL 기본 지식, Snowsight 접근</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th>순서</th><th>내용</th><th>실행 방식</th><th>시간</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>온톨로지와 실습 데이터 이해</td><td>읽기</td><td>10분</td></tr>
+<tr><td>2</td><td>CSV 직접 적재</td><td>노트북 SQL 셀</td><td>10분</td></tr>
+<tr><td>3</td><td>ontology-stack-builder로 온톨로지 구성</td><td>Cortex Code 프롬프트</td><td>35분</td></tr>
+<tr><td>4~5</td><td>생성 객체와 시맨틱 뷰 확인</td><td>노트북 SQL 셀</td><td>10분</td></tr>
+<tr><td>6</td><td>에이전트에 질문</td><td>Snowsight Agents</td><td>10분</td></tr>
+<tr><td>7</td><td>Snowflake App Runtime 소개</td><td>읽기</td><td>5분</td></tr>
+</tbody></table></div>
+
+  </section>
+  <section id="downloads">
+    <h2>실습 자료 다운로드</h2>
+
+<div class="summary-grid">
+  <div class="summary-card"><h4>실습 데이터 (CSV 13개)</h4>
+    <p>리테일 7개, 공급망 6개 테이블. UTF-8 인코딩, 헤더 포함.</p>
+    <a class="dl-btn" href="downloads/ontology_handson_data.zip" download>ZIP 한 번에 받기 (133 KB)</a></div>
+  <div class="summary-card"><h4>실습 노트북</h4>
+    <p>Snowflake Workspace에서 여는 노트북. SQL 셀 중심, 37개 셀.</p>
+    <a class="dl-btn" href="downloads/ontology_handson.ipynb" download>ontology_handson.ipynb (39 KB)</a></div>
+  <div class="summary-card"><h4>세션 슬라이드</h4>
+    <p>개념, 구현 구조, 스킬 단계, 실습 흐름, 실제 화면 17장.</p>
+    <a class="dl-btn" href="downloads/ontology_handson_deck.pptx" download>PPTX (6.1 MB)</a>
+    <a class="dl-btn secondary" href="downloads/ontology_handson_deck.pdf" download>PDF (1.6 MB)</a></div>
+</div>
+<h3>CSV 개별 다운로드</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>영역</th><th>파일</th><th>행 수</th><th>크기</th></tr></thead>
+<tbody>
+<tr><td>리테일</td><td><a href="downloads/data/BRANDS.csv" download><code>BRANDS.csv</code></a></td><td>15</td><td>1 KB</td></tr>
+<tr><td>리테일</td><td><a href="downloads/data/CATEGORIES.csv" download><code>CATEGORIES.csv</code></a></td><td>16</td><td>1 KB</td></tr>
+<tr><td>리테일</td><td><a href="downloads/data/CUSTOMERS.csv" download><code>CUSTOMERS.csv</code></a></td><td>500</td><td>27 KB</td></tr>
+<tr><td>공급망</td><td><a href="downloads/data/INVENTORY.csv" download><code>INVENTORY.csv</code></a></td><td>424</td><td>10 KB</td></tr>
+<tr><td>리테일</td><td><a href="downloads/data/ORDERS.csv" download><code>ORDERS.csv</code></a></td><td>3,000</td><td>136 KB</td></tr>
+<tr><td>리테일</td><td><a href="downloads/data/ORDER_ITEMS.csv" download><code>ORDER_ITEMS.csv</code></a></td><td>6,468</td><td>191 KB</td></tr>
+<tr><td>리테일</td><td><a href="downloads/data/PRODUCTS.csv" download><code>PRODUCTS.csv</code></a></td><td>88</td><td>5 KB</td></tr>
+<tr><td>공급망</td><td><a href="downloads/data/PRODUCT_SUPPLIERS.csv" download><code>PRODUCT_SUPPLIERS.csv</code></a></td><td>176</td><td>2 KB</td></tr>
+<tr><td>공급망</td><td><a href="downloads/data/PURCHASE_ORDERS.csv" download><code>PURCHASE_ORDERS.csv</code></a></td><td>400</td><td>22 KB</td></tr>
+<tr><td>리테일</td><td><a href="downloads/data/REVIEWS.csv" download><code>REVIEWS.csv</code></a></td><td>700</td><td>44 KB</td></tr>
+<tr><td>공급망</td><td><a href="downloads/data/SHIPMENTS.csv" download><code>SHIPMENTS.csv</code></a></td><td>2,832</td><td>160 KB</td></tr>
+<tr><td>공급망</td><td><a href="downloads/data/SUPPLIERS.csv" download><code>SUPPLIERS.csv</code></a></td><td>20</td><td>1 KB</td></tr>
+<tr><td>공급망</td><td><a href="downloads/data/WAREHOUSES.csv" download><code>WAREHOUSES.csv</code></a></td><td>6</td><td>1 KB</td></tr>
+</tbody></table></div>
+<div class="note"><strong>노트북 여는 방법:</strong> Snowsight 왼쪽 메뉴 <strong>Workspaces</strong>에서
+<strong>+ Add new > Upload Files</strong>로 <code>ontology_handson.ipynb</code>를 올린 뒤 엽니다.
+CSV는 노트북 2-2 단계에서 스테이지에 업로드합니다. <strong>파일 이름은 바꾸지 마세요.</strong></div>
+
+  </section>
+  <section id="data">
+    <h2>온톨로지와 실습 데이터</h2>
+<p><strong>온톨로지</strong>는 데이터에 비즈니스 의미를 붙이는 설계도입니다. 테이블과 컬럼 대신 <em>고객, 상품, 공급사</em> 같은 개념(클래스)과 <em>고객이 주문한다, 공급사가 상품을 공급한다</em> 같은 관계로 데이터를 표현합니다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>구분</th>
+<th>테이블 조인 방식</th>
+<th>온톨로지 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>질문</td>
+<td>"ORDERS, SHIPMENTS, CUSTOMERS를 조인해서..."</td>
+<td>"배송이 지연된 주문의 고객 등급은?"</td>
+</tr>
+<tr>
+<td>기준</td>
+<td>컬럼과 키를 알아야 함</td>
+<td>개념과 관계를 알면 됨</td>
+</tr>
+<tr>
+<td>계층</td>
+<td>재귀 SQL을 직접 작성</td>
+<td>"패션 하위 전체 카테고리"를 도구가 탐색</td>
+</tr>
+<tr>
+<td>답변</td>
+<td>질문마다 SQL 작성</td>
+<td>에이전트가 도구를 골라 답변</td>
+</tr>
+</tbody>
+</table></div>
+<h3>실습 데이터: 리테일 + 공급망 (13개 CSV)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>영역</th>
+<th>테이블</th>
+<th>행 수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>리테일</td>
+<td>CUSTOMERS</td>
+<td>500</td>
+</tr>
+<tr>
+<td>리테일</td>
+<td>CATEGORIES (3단계 계층)</td>
+<td>16</td>
+</tr>
+<tr>
+<td>리테일</td>
+<td>BRANDS</td>
+<td>15</td>
+</tr>
+<tr>
+<td>리테일</td>
+<td>PRODUCTS</td>
+<td>88</td>
+</tr>
+<tr>
+<td>리테일</td>
+<td>ORDERS</td>
+<td>3,000</td>
+</tr>
+<tr>
+<td>리테일</td>
+<td>ORDER_ITEMS</td>
+<td>6,468</td>
+</tr>
+<tr>
+<td>리테일</td>
+<td>REVIEWS</td>
+<td>700</td>
+</tr>
+<tr>
+<td>공급망</td>
+<td>SUPPLIERS</td>
+<td>20</td>
+</tr>
+<tr>
+<td>공급망</td>
+<td>WAREHOUSES</td>
+<td>6</td>
+</tr>
+<tr>
+<td>공급망</td>
+<td>PRODUCT_SUPPLIERS</td>
+<td>176</td>
+</tr>
+<tr>
+<td>공급망</td>
+<td>INVENTORY</td>
+<td>424</td>
+</tr>
+<tr>
+<td>공급망</td>
+<td>PURCHASE_ORDERS</td>
+<td>400</td>
+</tr>
+<tr>
+<td>공급망</td>
+<td>SHIPMENTS</td>
+<td>2,832</td>
+</tr>
+</tbody>
+</table></div>
+<p>리테일과 공급망은 <strong>상품 - 창고 - 주문</strong>으로 이어집니다. 그래서 "C등급 공급사 상품을 산 고객", "영남 창고 배송 지연의 영향을 받은 고객" 같은 교차 질문이 가능합니다.</p>
+  </section>
+  <section id="load">
+    <h2>CSV 적재</h2>
+<h3>2-1. 데이터베이스, 스키마, 스테이지, 파일 포맷 생성</h3>
+<span class="step-label">SQL · create_db</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>CREATE DATABASE IF NOT EXISTS ONTOLOGY_HANDSON</code></pre>
+<span class="step-label">SQL · create_schema</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>CREATE SCHEMA IF NOT EXISTS ONTOLOGY_HANDSON.HANDSON</code></pre>
+<span class="step-label">SQL · create_stage</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>CREATE STAGE IF NOT EXISTS ONTOLOGY_HANDSON.HANDSON.RAW_STAGE
+  DIRECTORY = (ENABLE = TRUE)
+  FILE_FORMAT = (TYPE = CSV)</code></pre>
+<span class="step-label">SQL · create_file_format</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>CREATE OR REPLACE FILE FORMAT ONTOLOGY_HANDSON.HANDSON.CSV_FMT
+  TYPE = CSV
+  SKIP_HEADER = 1
+  FIELD_OPTIONALLY_ENCLOSED_BY = &#x27;&quot;&#x27;
+  ENCODING = &#x27;UTF8&#x27;</code></pre>
+<h3>2-2. CSV 13개를 스테이지에 업로드</h3>
+<p>아래 두 방법 중 하나로 <code>@ONTOLOGY_HANDSON.HANDSON.RAW_STAGE</code>에 13개 파일을 올립니다. <strong>파일 이름은 바꾸지 마세요.</strong> (예: <code>ORDERS.csv</code>)</p>
+<p><strong>방법 A. Snowsight UI</strong>
+1. 왼쪽 메뉴 <strong>Catalog &gt; Database Explorer</strong>에서 <code>ONTOLOGY_HANDSON</code> &gt; <code>HANDSON</code> &gt; <code>Stages</code> &gt; <code>RAW_STAGE</code>를 엽니다.
+2. 오른쪽 위 <strong>+ Files</strong>를 눌러 CSV 13개를 모두 선택하고 업로드합니다.</p>
+<p><strong>방법 B. Snowflake CLI</strong></p>
+<pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>snow stage copy &quot;*.csv&quot; @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE --overwrite
+</code></pre>
+<p>(CSV가 있는 폴더에서 실행합니다.)</p>
+<p>업로드가 끝나면 아래 셀로 확인합니다. 13개가 보여야 합니다.</p>
+<span class="step-label">SQL · refresh_stage</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>ALTER STAGE ONTOLOGY_HANDSON.HANDSON.RAW_STAGE REFRESH</code></pre>
+<span class="step-label">SQL · check_stage_files</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>-- 13개 파일이 모두 올라왔는지 확인합니다. MISSING이 있으면 2-2를 다시 확인하세요.
+SELECT e.file_name,
+       IFF(d.relative_path IS NULL, &#x27;MISSING&#x27;, &#x27;UPLOADED&#x27;) AS status
+FROM (VALUES
+    (&#x27;CATEGORIES.csv&#x27;),
+    (&#x27;BRANDS.csv&#x27;),
+    (&#x27;SUPPLIERS.csv&#x27;),
+    (&#x27;WAREHOUSES.csv&#x27;),
+    (&#x27;PRODUCTS.csv&#x27;),
+    (&#x27;PRODUCT_SUPPLIERS.csv&#x27;),
+    (&#x27;INVENTORY.csv&#x27;),
+    (&#x27;CUSTOMERS.csv&#x27;),
+    (&#x27;ORDERS.csv&#x27;),
+    (&#x27;ORDER_ITEMS.csv&#x27;),
+    (&#x27;SHIPMENTS.csv&#x27;),
+    (&#x27;PURCHASE_ORDERS.csv&#x27;),
+    (&#x27;REVIEWS.csv&#x27;)
+) AS e(file_name)
+LEFT JOIN DIRECTORY(@ONTOLOGY_HANDSON.HANDSON.RAW_STAGE) d
+       ON d.relative_path = e.file_name
+ORDER BY e.file_name</code></pre>
+<h3>2-3. 테이블 13개 생성</h3>
+<p><code>EXECUTE IMMEDIATE</code>로 여러 <code>CREATE TABLE</code>을 한 셀에서 실행합니다.</p>
+<span class="step-label">SQL · create_tables</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>EXECUTE IMMEDIATE $$
+BEGIN
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.CATEGORIES (CATEGORY_ID NUMBER PRIMARY KEY, CATEGORY_NAME VARCHAR, PARENT_CATEGORY_ID NUMBER, CATEGORY_LEVEL NUMBER);
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.BRANDS (BRAND_ID NUMBER PRIMARY KEY, BRAND_NAME VARCHAR, COUNTRY VARCHAR);
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.SUPPLIERS (SUPPLIER_ID NUMBER PRIMARY KEY, SUPPLIER_NAME VARCHAR, REGION VARCHAR, GRADE VARCHAR, LEAD_TIME_DAYS NUMBER, ON_TIME_RATE FLOAT);
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.WAREHOUSES (WAREHOUSE_ID NUMBER PRIMARY KEY, WAREHOUSE_NAME VARCHAR, LOCATION VARCHAR, REGION VARCHAR, CAPACITY NUMBER);
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.PRODUCTS (PRODUCT_ID NUMBER PRIMARY KEY, PRODUCT_NAME VARCHAR, CATEGORY_ID NUMBER, BRAND_ID NUMBER, UNIT_PRICE NUMBER, UNIT_COST NUMBER, LAUNCH_DATE DATE);
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.PRODUCT_SUPPLIERS (PRODUCT_ID NUMBER, SUPPLIER_ID NUMBER, SUPPLY_PRICE NUMBER, IS_PRIMARY VARCHAR);
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.INVENTORY (PRODUCT_ID NUMBER, WAREHOUSE_ID NUMBER, STOCK_QTY NUMBER, REORDER_POINT NUMBER, SNAPSHOT_DATE DATE);
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.CUSTOMERS (CUSTOMER_ID NUMBER PRIMARY KEY, CUSTOMER_NAME VARCHAR, GENDER VARCHAR, AGE_GROUP VARCHAR, CITY VARCHAR, REGION VARCHAR, JOIN_DATE DATE, MEMBERSHIP_GRADE VARCHAR);
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.ORDERS (ORDER_ID NUMBER PRIMARY KEY, CUSTOMER_ID NUMBER, ORDER_DATE DATE, ORDER_STATUS VARCHAR, PAYMENT_METHOD VARCHAR, CHANNEL VARCHAR, TOTAL_AMOUNT NUMBER);
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.ORDER_ITEMS (ORDER_ITEM_ID NUMBER PRIMARY KEY, ORDER_ID NUMBER, PRODUCT_ID NUMBER, QUANTITY NUMBER, UNIT_PRICE NUMBER, DISCOUNT_RATE FLOAT, LINE_AMOUNT NUMBER);
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.SHIPMENTS (SHIPMENT_ID NUMBER PRIMARY KEY, ORDER_ID NUMBER, WAREHOUSE_ID NUMBER, SHIP_DATE DATE, PLANNED_DELIVERY_DATE DATE, ACTUAL_DELIVERY_DATE DATE, DELAY_DAYS NUMBER, CARRIER VARCHAR);
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.PURCHASE_ORDERS (PO_ID NUMBER PRIMARY KEY, SUPPLIER_ID NUMBER, PRODUCT_ID NUMBER, WAREHOUSE_ID NUMBER, PO_DATE DATE, EXPECTED_DATE DATE, RECEIVED_DATE DATE, DELAY_DAYS NUMBER, ORDER_QTY NUMBER, UNIT_COST NUMBER);
+  CREATE OR REPLACE TABLE ONTOLOGY_HANDSON.HANDSON.REVIEWS (REVIEW_ID NUMBER PRIMARY KEY, PRODUCT_ID NUMBER, CUSTOMER_ID NUMBER, ORDER_ID NUMBER, RATING NUMBER, REVIEW_TEXT VARCHAR, REVIEW_DATE DATE);
+  RETURN &#x27;테이블 13개 생성 완료&#x27;;
+END;
+$$</code></pre>
+<h3>2-4. 스테이지의 CSV를 테이블로 적재 (<code>COPY INTO</code>)</h3>
+<span class="step-label">SQL · copy_into_tables</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>EXECUTE IMMEDIATE $$
+BEGIN
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.CATEGORIES FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/CATEGORIES.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.BRANDS FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/BRANDS.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.SUPPLIERS FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/SUPPLIERS.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.WAREHOUSES FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/WAREHOUSES.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.PRODUCTS FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/PRODUCTS.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.PRODUCT_SUPPLIERS FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/PRODUCT_SUPPLIERS.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.INVENTORY FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/INVENTORY.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.CUSTOMERS FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/CUSTOMERS.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.ORDERS FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/ORDERS.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.ORDER_ITEMS FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/ORDER_ITEMS.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.SHIPMENTS FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/SHIPMENTS.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.PURCHASE_ORDERS FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/PURCHASE_ORDERS.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  COPY INTO ONTOLOGY_HANDSON.HANDSON.REVIEWS FROM @ONTOLOGY_HANDSON.HANDSON.RAW_STAGE/REVIEWS.csv FILE_FORMAT = (FORMAT_NAME = &#x27;ONTOLOGY_HANDSON.HANDSON.CSV_FMT&#x27;) ON_ERROR = ABORT_STATEMENT;
+  RETURN &#x27;13개 테이블 적재 완료&#x27;;
+END;
+$$</code></pre>
+<h3>2-5. 적재 검증</h3>
+<span class="step-label">SQL · row_counts</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>-- 테이블별 행 수를 기대값과 비교합니다. 모두 OK여야 합니다.
+SELECT t.table_name,
+       t.row_count,
+       e.expected_rows,
+       IFF(t.row_count = e.expected_rows, &#x27;OK&#x27;, &#x27;FAIL&#x27;) AS status
+FROM ONTOLOGY_HANDSON.INFORMATION_SCHEMA.TABLES t
+JOIN (VALUES
+    (&#x27;CATEGORIES&#x27;, 16),
+    (&#x27;BRANDS&#x27;, 15),
+    (&#x27;SUPPLIERS&#x27;, 20),
+    (&#x27;WAREHOUSES&#x27;, 6),
+    (&#x27;PRODUCTS&#x27;, 88),
+    (&#x27;PRODUCT_SUPPLIERS&#x27;, 176),
+    (&#x27;INVENTORY&#x27;, 424),
+    (&#x27;CUSTOMERS&#x27;, 500),
+    (&#x27;ORDERS&#x27;, 3000),
+    (&#x27;ORDER_ITEMS&#x27;, 6468),
+    (&#x27;SHIPMENTS&#x27;, 2832),
+    (&#x27;PURCHASE_ORDERS&#x27;, 400),
+    (&#x27;REVIEWS&#x27;, 700)
+) AS e(table_name, expected_rows)
+  ON t.table_name = e.table_name
+WHERE t.table_schema = &#x27;HANDSON&#x27; AND t.table_type = &#x27;BASE TABLE&#x27;
+ORDER BY t.table_name</code></pre>
+<span class="step-label">SQL · sample_orders</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>SELECT o.order_id, o.order_date, c.customer_name, c.membership_grade, o.total_amount
+FROM ONTOLOGY_HANDSON.HANDSON.ORDERS o
+JOIN ONTOLOGY_HANDSON.HANDSON.CUSTOMERS c ON o.customer_id = c.customer_id
+ORDER BY o.order_date DESC
+LIMIT 10</code></pre>
+  </section>
+  <section id="skill">
+    <h2>ontology-stack-builder로 온톨로지 구성</h2>
+<p><code>ontology-stack-builder</code>는 <strong>관계형 스키마와 비즈니스 질문을 입력받아 온톨로지 전체 스택을 자동으로 만들어 주는 Cortex Code 스킬</strong>입니다. 사람은 설계를 검토하고 각 단계를 승인합니다.</p>
+<h3>3-1. 5계층 구조</h3>
+<pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>Layer 5  Cortex Agent        질문 의도에 맞춰 시맨틱 뷰와 그래프 도구를 골라 호출
+Layer 4  시맨틱 뷰             베이스 / KG(구체) / 온톨로지(추상) / 메타데이터(거버넌스)
+Layer 3  추상 뷰 VW_ONT_*      클래스 단위 통합 뷰, 계층 뷰, 관계 해석 뷰
+Layer 2  메타데이터 ONT_*       클래스, 관계, 매핑, 규칙, 제약 등 26개 테이블
+Layer 1  물리 계층              KG_NODE / KG_EDGE + 개념 뷰 V_*
+</code></pre>
+<h3>3-2. 7단계 워크플로 (단계마다 승인 게이트)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>하는 일</th>
+<th>사람이 할 일</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 입력 수집</td>
+<td>DB.SCHEMA, 소스 테이블, 비즈니스 질문, 온톨로지 이름, KG 경로 여부</td>
+<td>입력 확인</td>
+</tr>
+<tr>
+<td>2 온톨로지 제안</td>
+<td>테이블에서 클래스와 관계 도출</td>
+<td>클래스·관계 검토</td>
+</tr>
+<tr>
+<td>3 시각화</td>
+<td>그래프 앱(Streamlit, localhost:8501)에서 구조 확인과 편집</td>
+<td>추가·삭제·수정</td>
+</tr>
+<tr>
+<td>4 SQL 생성·배포</td>
+<td>KG 테이블, 개념 뷰, 메타데이터, 추상 뷰, 추론 프로시저, 그래프 도구</td>
+<td>SQL 승인</td>
+</tr>
+<tr>
+<td>4.5 베이스 시맨틱 뷰</td>
+<td>원천 테이블 기반 시맨틱 뷰</td>
+<td>확인</td>
+</tr>
+<tr>
+<td>5 온톨로지 시맨틱 뷰</td>
+<td>KG / 온톨로지 / 메타데이터 시맨틱 뷰</td>
+<td>선택과 확인</td>
+</tr>
+<tr>
+<td>6 에이전트</td>
+<td>모든 도구를 가진 Cortex Agent</td>
+<td>질문으로 테스트</td>
+</tr>
+<tr>
+<td>7 종단 검증</td>
+<td>계층별 행 수와 샘플 질의</td>
+<td>최종 승인</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3-3. KG 경로와 직접 테이블 경로</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>KG 경로 (이번 실습)</th>
+<th>직접 테이블 경로</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>저장</td>
+<td>노드/엣지 테이블을 새로 만들어 데이터를 복사</td>
+<td>기존 테이블에 얇은 뷰만 얹음</td>
+</tr>
+<tr>
+<td>장점</td>
+<td>계층 탐색, 그래프 도구, 추론 가능</td>
+<td>단순하고 빠름, 데이터 복제 없음</td>
+</tr>
+<tr>
+<td>선택 기준</td>
+<td>계층·관계 탐색이 중요할 때</td>
+<td>조회 중심일 때</td>
+</tr>
+</tbody>
+</table></div>
+<h3>3-4. 실행 방법</h3>
+<p>Cortex Code(CLI 또는 Desktop) 채팅창에 아래 프롬프트를 입력합니다.</p>
+<pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>/ontology-stack-builder 로 온톨로지를 구성해줘.
+ONTOLOGY_HANDSON.HANDSON 스키마의 13개 테이블이 대상이고, KG 경로로 진행해줘.
+온톨로지 이름은 RETAIL_SCM 이야.
+</code></pre>
+<blockquote>
+<p><code>snow</code> CLI의 브라우저 로그인 창이 뜨면 로그인을 완료해야 SQL 배포와 에이전트 호출이 진행됩니다.</p>
+</blockquote>
+<h3>3-5. 단계별 입력 가이드</h3>
+<p><strong>Phase 1 입력 수집</strong>
+- 소스 테이블: 13개 전체
+- 비즈니스 질문(예시):
+  1. 분기별 매출 상위 카테고리는?
+  2. C등급 공급사 상품의 평균 리뷰 평점은?
+  3. 배송 지연 주문의 고객 등급 분포는?
+  4. 패션 하위 전체 카테고리의 재고 부족 상품은?
+  5. 영남 창고 지연의 영향을 받은 고객은?
+- KG 경로: <strong>Yes</strong> / 기존 시맨틱 뷰: 없음(새로 생성)</p>
+<p><strong>Phase 2~3 온톨로지 설계</strong> - 이번 실습의 목표 설계입니다. 스킬이 제안한 결과와 비교해 보세요.
+| 클래스 | 소스 테이블 | 상위 클래스 |
+|---|---|---|
+| Party (추상) | - | - |
+| Transaction (추상) | - | - |
+| Customer, Supplier | CUSTOMERS, SUPPLIERS | Party |
+| Order, Shipment, PurchaseOrder | ORDERS, SHIPMENTS, PURCHASE_ORDERS | Transaction |
+| Product, Category, Brand, Warehouse, OrderItem, Review | 각 테이블 | - |</p>
+<p>핵심 관계 16개: <code>subcategory_of</code>(계층·전이), <code>belongs_to_category</code>, <code>made_by_brand</code>, <code>placed_by</code>, <code>part_of_order</code>, <code>item_of_product</code>, <code>fulfills_order</code>, <code>shipped_from</code>, <code>ordered_from</code>, <code>po_for_product</code>, <code>delivered_to</code>, <code>reviews_product</code>, <code>written_by</code>, <code>review_of_order</code>, <code>supplies</code>(N:M), <code>stocked_in</code>(N:M)</p>
+<blockquote>
+<p>스킬이 자동 제안한 클래스 이름이나 추상 여부가 어색하면 시각화 앱 사이드바에서 직접 고칠 수 있습니다. (예: <code>Categorie</code> -&gt; <code>Category</code>)</p>
+</blockquote>
+<p><strong>Phase 4 SQL 생성·배포</strong> - 추론 엔진과 그래프 탐색 도구 질문에 모두 <strong>Yes</strong>를 선택하고, 생성된 SQL을 훑어본 뒤 승인합니다.</p>
+<p><strong>Phase 5 시맨틱 뷰</strong> - 온톨로지 레이어 3개(KG / Ontology / Metadata)를 모두 선택합니다.</p>
+<h3>3-6. 알려진 함정 (막히면 여기를 보세요)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>증상</th>
+<th>원인</th>
+<th>해결</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KG 모델 질의가 빈 결과, <code>DELAY_DAYS</code> 등이 NULL</td>
+<td>생성된 <code>V_*</code> 뷰가 <code>PROPS:delay_days</code>처럼 소문자 키를 읽는데 실제 키는 대문자</td>
+<td>뷰 정의의 <code>PROPS:소문자::</code>를 대문자로 바꿔 재배포</td>
+</tr>
+<tr>
+<td>에이전트가 계층 도구 호출에서 오류</td>
+<td>그래프 UDF가 테이블 반환 함수라 에이전트 도구로 쓸 수 없음</td>
+<td><code>ARRAY</code> 반환 래퍼 함수(<code>*_JSON</code>)로 감싸고 에이전트 도구가 래퍼를 가리키게 함</td>
+</tr>
+<tr>
+<td>서로 다른 클래스의 노드가 섞임</td>
+<td><code>CUSTOMER_ID=1</code>과 <code>PRODUCT_ID=1</code>이 같은 <code>'1'</code></td>
+<td>노드 ID에 <code>Customer:1</code>처럼 클래스 접두사를 붙여 적재</td>
+</tr>
+<tr>
+<td>추상 클래스(Party, Transaction) 뷰가 없음</td>
+<td>KG 경로 생성기가 추상 클래스용 뷰와 계층 뷰를 만들지 않음</td>
+<td>하위 클래스를 <code>UNION ALL</code>하는 뷰와 <code>VW_DESCENDANTS</code> 등을 직접 추가</td>
+</tr>
+<tr>
+<td>시맨틱 뷰 검증에서 순환 관계 오류</td>
+<td>같은 두 테이블 사이에 양방향 관계가 생김</td>
+<td>한쪽 방향 관계를 삭제</td>
+</tr>
+<tr>
+<td>평균 평점이 부풀려짐</td>
+<td>상품이 여러 공급사에 연결돼 리뷰가 중복 집계</td>
+<td>한계로 인지하고 질문 기준을 명시</td>
+</tr>
+</tbody>
+</table></div><figure><img src="images/ontology_graph.png" alt="구성된 온톨로지 그래프: 클래스 13개, 관계 16개 (구축본 기준)" /><figcaption>구성된 온톨로지 그래프: 클래스 13개, 관계 16개 (구축본 기준)</figcaption></figure>
+  </section>
+  <section id="objects">
+    <h2>스킬이 만든 객체</h2>
+<p>스킬 실행이 끝나면 <code>ONTOLOGY_HANDSON.HANDSON</code>에 아래 객체가 생깁니다. (이번 구성 기준)</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>계층</th>
+<th>객체</th>
+<th>개수</th>
+<th>역할</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1 물리</td>
+<td><code>KG_NODE</code>, <code>KG_EDGE</code></td>
+<td>테이블 2</td>
+<td>모든 엔티티를 노드로, 모든 관계를 엣지로 저장 (노드 14,045 / 엣지 25,706)</td>
+</tr>
+<tr>
+<td>L1 개념 뷰</td>
+<td><code>V_{클래스}</code></td>
+<td>11</td>
+<td>클래스별 타입이 붙은 컬럼 뷰 (예: <code>V_CUSTOMER</code>)</td>
+</tr>
+<tr>
+<td>L1 관계 뷰</td>
+<td><code>V_{관계}</code></td>
+<td>16</td>
+<td>관계별 <code>SRC_ID</code>/<code>DST_ID</code> 뷰 (예: <code>V_PLACED_BY</code>)</td>
+</tr>
+<tr>
+<td>L2 메타데이터</td>
+<td><code>ONT_CLASS</code>, <code>ONT_RELATION_DEF</code>, <code>ONT_CLASS_MAP</code>, <code>ONT_REL_MAP</code>, <code>ONT_RULE</code>, <code>ONT_PROPERTY</code> 등</td>
+<td>26</td>
+<td>온톨로지 정의 자체를 테이블로 저장</td>
+</tr>
+<tr>
+<td>L3 추상 뷰</td>
+<td><code>VW_ONT_{클래스}</code></td>
+<td>클래스 수만큼</td>
+<td>클래스 단위 통합 뷰 (<code>ENTITY_ID</code>, <code>ENTITY_TYPE</code>, <code>ENTITY_NAME</code>, <code>PROPS</code>)</td>
+</tr>
+<tr>
+<td>L3 통합 뷰</td>
+<td><code>VW_ONT_ALL_ENTITIES</code>, <code>REL_RESOLVED</code></td>
+<td>2</td>
+<td>전체 엔티티, 이름이 풀린 관계 목록</td>
+</tr>
+<tr>
+<td>L3 계층 뷰</td>
+<td><code>VW_ONT_SUBCLASS_OF</code>, <code>VW_DESCENDANTS</code>, <code>VW_ANCESTORS</code>, <code>VW_ONT_HIERARCHY_STATS</code></td>
+<td>4</td>
+<td>클래스 상속 구조</td>
+</tr>
+<tr>
+<td>프로시저</td>
+<td><code>SP_GENERATE_ONTOLOGY_VIEWS</code>, <code>SP_INFER_TRANSITIVE</code>, <code>SP_INFER_INVERSE</code>, <code>SP_RUN_ONTOLOGY_INFERENCE</code>, <code>SP_CHECK_CARDINALITY_SINGLE</code>, <code>SP_CHECK_REFERENTIAL</code></td>
+<td>6</td>
+<td>뷰 재생성, 추론, 데이터 품질 검사</td>
+</tr>
+<tr>
+<td>그래프 UDF</td>
+<td><code>EXPAND_DESCENDANTS_TOOL</code>, <code>GET_ANCESTORS_TOOL</code>, <code>GET_HIERARCHY_PATH_TOOL</code>, <code>GET_DIRECT_CHILDREN_TOOL</code></td>
+<td>4</td>
+<td>계층 탐색 (<code>subClassOf</code> 엣지를 따라감)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>노드와 엣지는 이렇게 생겼습니다</h3>
+<ul>
+<li>노드: <code>NODE_ID</code>(예: <code>Customer:1</code>), <code>NODE_TYPE</code>(클래스 이름), <code>NAME</code>, <code>PROPS</code>(원본 행 전체를 담은 VARIANT)</li>
+<li>엣지: <code>SRC_ID</code> -&gt; <code>DST_ID</code>, <code>EDGE_TYPE</code>(관계 이름)</li>
+</ul>
+<p>아래 셀은 <strong>스킬 실행 후</strong> 실행합니다.</p>
+<span class="step-label">SQL · layer_counts</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>SELECT &#x27;L1 KG_NODE&#x27; AS layer, COUNT(*) AS cnt FROM ONTOLOGY_HANDSON.HANDSON.KG_NODE
+UNION ALL SELECT &#x27;L1 KG_EDGE&#x27;, COUNT(*) FROM ONTOLOGY_HANDSON.HANDSON.KG_EDGE
+UNION ALL SELECT &#x27;L2 ONT_CLASS&#x27;, COUNT(*) FROM ONTOLOGY_HANDSON.HANDSON.ONT_CLASS
+UNION ALL SELECT &#x27;L2 ONT_RELATION_DEF&#x27;, COUNT(*) FROM ONTOLOGY_HANDSON.HANDSON.ONT_RELATION_DEF
+UNION ALL SELECT &#x27;L3 VW_ONT_ALL_ENTITIES&#x27;, COUNT(*) FROM ONTOLOGY_HANDSON.HANDSON.VW_ONT_ALL_ENTITIES
+UNION ALL SELECT &#x27;L3 REL_RESOLVED&#x27;, COUNT(*) FROM ONTOLOGY_HANDSON.HANDSON.REL_RESOLVED</code></pre>
+<p><strong>기대값</strong>: KG_NODE 14,045 / KG_EDGE 약 25,700 / ONT_CLASS 13 / ONT_RELATION_DEF 16 / ALL_ENTITIES 14,045</p>
+<span class="step-label">SQL · node_types</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>SELECT node_type, COUNT(*) AS cnt FROM ONTOLOGY_HANDSON.HANDSON.KG_NODE GROUP BY node_type ORDER BY cnt DESC</code></pre>
+<span class="step-label">SQL · edge_types</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>SELECT edge_type, COUNT(*) AS cnt FROM ONTOLOGY_HANDSON.HANDSON.KG_EDGE GROUP BY edge_type ORDER BY cnt DESC</code></pre>
+<h3>클래스 계층과 카테고리 계층 탐색</h3>
+<p>재귀 SQL 없이 계층을 탐색할 수 있습니다.</p>
+<span class="step-label">SQL · class_hierarchy</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>SELECT ancestor, descendant, depth FROM ONTOLOGY_HANDSON.HANDSON.VW_DESCENDANTS ORDER BY ancestor, depth</code></pre>
+<span class="step-label">SQL · fashion_tree</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>SELECT * FROM TABLE(ONTOLOGY_HANDSON.HANDSON.EXPAND_DESCENDANTS_TOOL(&#x27;패션&#x27;))</code></pre>
+<span class="step-label">SQL · kg_join_example</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>-- 관계 뷰를 따라 &#x27;주문 -&gt; 고객&#x27;을 연결하는 예
+SELECT c.membership_grade, COUNT(DISTINCT o.node_id) AS orders
+FROM ONTOLOGY_HANDSON.HANDSON.V_PLACED_BY pb
+JOIN ONTOLOGY_HANDSON.HANDSON.V_ORDER o ON pb.src_id = o.node_id
+JOIN ONTOLOGY_HANDSON.HANDSON.V_CUSTOMER c ON pb.dst_id = c.node_id
+GROUP BY 1 ORDER BY 2 DESC</code></pre>
+  </section>
+  <section id="semantic">
+    <h2>시맨틱 뷰 4개</h2>
+<p>시맨틱 뷰는 테이블과 컬럼에 <strong>비즈니스 의미(차원, 지표, 관계, 검증된 질의)</strong> 를 붙인 객체입니다. Cortex Analyst가 자연어 질문을 SQL로 바꿀 때 이 정의를 읽습니다. 스킬은 용도가 다른 4개를 만듭니다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>시맨틱 뷰</th>
+<th>대상</th>
+<th>언제 쓰나</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RETAIL_SCM_BASE</code></td>
+<td>원천 테이블 13개</td>
+<td>매출 집계, 평균 평점 등 일반 데이터 질문 (기본 선택)</td>
+</tr>
+<tr>
+<td><code>RETAIL_SCM_KG_MODEL</code></td>
+<td>개념 뷰 <code>V_*</code> 27개</td>
+<td>엔티티와 관계를 따라가는 질문 (배송 - 주문 - 고객)</td>
+</tr>
+<tr>
+<td><code>RETAIL_SCM_ONTOLOGY_MODEL</code></td>
+<td>추상 뷰 <code>VW_ONT_*</code>, <code>REL_RESOLVED</code>, 계층 뷰</td>
+<td>상위 클래스(Party, Transaction) 단위 통합 질문</td>
+</tr>
+<tr>
+<td><code>RETAIL_SCM_METADATA_MODEL</code></td>
+<td><code>ONT_*</code> 메타데이터 8개</td>
+<td>"추상 클래스가 뭐야?" 같은 온톨로지 구조 질문</td>
+</tr>
+</tbody>
+</table></div>
+<h3>만드는 흐름 (스킬이 자동 수행)</h3>
+<ol>
+<li>대상 테이블 컬럼 목록과 비즈니스 질문(SQL)을 <code>SYSTEM$CORTEX_ANALYST_FAST_GENERATION</code>에 전달해 YAML 초안을 생성</li>
+<li>기본 키와 관계(<code>many_to_one</code>)를 보강</li>
+<li><code>SYSTEM$CREATE_SEMANTIC_VIEW_FROM_YAML(..., TRUE)</code>로 검증만 수행</li>
+<li>같은 함수를 <code>FALSE</code>로 호출해 실제 생성</li>
+</ol>
+<blockquote>
+<p>검증 질의(VQR): 비즈니스 질문과 그에 대응하는 SQL을 시맨틱 뷰에 함께 저장합니다. 같은 질문이 오면 검증된 SQL을 우선 사용해 정확도가 올라갑니다.</p>
+</blockquote>
+<span class="step-label">SQL · show_semantic_views</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>SHOW SEMANTIC VIEWS IN SCHEMA ONTOLOGY_HANDSON.HANDSON</code></pre>
+<span class="step-label">SQL · describe_base</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>DESCRIBE SEMANTIC VIEW ONTOLOGY_HANDSON.HANDSON.RETAIL_SCM_BASE</code></pre>
+<h3>시맨틱 뷰에 직접 질문해 보기</h3>
+<p>Cortex Code의 <code>call_cortex_analyst</code>나 Snowsight의 시맨틱 뷰 화면에서 같은 질문을 4개 뷰에 던져 보고, 생성되는 SQL이 어떻게 다른지 비교해 보세요.
+- BASE: <code>SHIPMENTS</code>, <code>ORDERS</code>, <code>CUSTOMERS</code>를 직접 조인
+- KG_MODEL: <code>V_FULFILLS_ORDER</code>, <code>V_PLACED_BY</code> 같은 관계 뷰를 <code>NODE_ID</code>로 연결</p><figure><img src="images/sf_lineage.png" alt="Snowsight Catalog &gt; 시맨틱 뷰 &gt; Lineage: 추상 뷰가 시맨틱 뷰로, 시맨틱 뷰가 에이전트로 이어진다" /><figcaption>Snowsight Catalog &gt; 시맨틱 뷰 &gt; Lineage: 추상 뷰가 시맨틱 뷰로, 시맨틱 뷰가 에이전트로 이어진다</figcaption></figure>
+  </section>
+  <section id="agent">
+    <h2>Cortex Agent</h2>
+<p>에이전트는 질문을 받아 <strong>어떤 도구를 쓸지 스스로 고르고</strong>, 필요하면 여러 도구를 연쇄로 호출해 답하는 객체입니다.</p>
+<h3>6-1. 도구 8개와 라우팅</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>도구</th>
+<th>종류</th>
+<th>대상</th>
+<th>쓰는 질문</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>base_query_tool</code></td>
+<td>시맨틱 뷰</td>
+<td><code>RETAIL_SCM_BASE</code></td>
+<td>일반 집계와 값 조회 (기본)</td>
+</tr>
+<tr>
+<td><code>kg_query_tool</code></td>
+<td>시맨틱 뷰</td>
+<td><code>RETAIL_SCM_KG_MODEL</code></td>
+<td>관계를 따라가는 질문</td>
+</tr>
+<tr>
+<td><code>ontology_query_tool</code></td>
+<td>시맨틱 뷰</td>
+<td><code>RETAIL_SCM_ONTOLOGY_MODEL</code></td>
+<td>상위 클래스 단위 통합 질문</td>
+</tr>
+<tr>
+<td><code>metadata_query_tool</code></td>
+<td>시맨틱 뷰</td>
+<td><code>RETAIL_SCM_METADATA_MODEL</code></td>
+<td>온톨로지 구조 질문</td>
+</tr>
+<tr>
+<td><code>expand_descendants_tool</code></td>
+<td>함수</td>
+<td><code>EXPAND_DESCENDANTS_JSON</code></td>
+<td>하위 전체 카테고리</td>
+</tr>
+<tr>
+<td><code>get_ancestors_tool</code></td>
+<td>함수</td>
+<td><code>GET_ANCESTORS_JSON</code></td>
+<td>상위 카테고리 경로</td>
+</tr>
+<tr>
+<td><code>get_hierarchy_path_tool</code></td>
+<td>함수</td>
+<td><code>GET_HIERARCHY_PATH_JSON</code></td>
+<td>두 카테고리 사이 경로</td>
+</tr>
+<tr>
+<td><code>get_direct_children_tool</code></td>
+<td>함수</td>
+<td><code>GET_DIRECT_CHILDREN_JSON</code></td>
+<td>바로 아래 한 단계</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>함수 도구는 원본 UDF(<code>*_TOOL</code>)가 아니라 JSON 배열을 반환하는 래퍼(<code>*_JSON</code>)를 가리킵니다. (3-6 함정 참고)</p>
+</blockquote>
+<h3>6-2. 에이전트 명세의 구조</h3>
+<pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>models         오케스트레이션 모델 (auto)
+orchestration  시간·토큰 예산
+instructions   도구 선택 규칙(orchestration), 응답 스타일(response)
+tools          도구 이름, 종류, 설명, 입력 스키마
+tool_resources 도구가 가리키는 실제 객체(시맨틱 뷰 FQN, 함수 FQN)와 실행 웨어하우스
+</code></pre>
+<p>도구 설명의 <strong>"사용하지 말 것"</strong> 문구가 라우팅 정확도를 좌우합니다.</p>
+<span class="step-label">SQL · show_agents</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>SHOW AGENTS IN SCHEMA ONTOLOGY_HANDSON.HANDSON</code></pre>
+<span class="step-label">SQL · describe_agent</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>DESCRIBE AGENT ONTOLOGY_HANDSON.HANDSON.RETAIL_SCM_AGENT</code></pre>
+<h3>6-3. 에이전트에 질문하기</h3>
+<p>Snowsight <strong>AI &amp; ML &gt; Agents</strong>에서 <code>RETAIL_SCM_AGENT</code>를 열어 순서대로 질문합니다. 응답 끝에 <strong>사용한 도구</strong>가 표시됩니다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>질문</th>
+<th>기대 도구</th>
+<th>확인 포인트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>C등급 공급사 상품의 평균 리뷰 평점은?</td>
+<td>base_query_tool</td>
+<td>약 4.0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>배송이 지연된 주문의 고객 등급별 주문 수는?</td>
+<td>kg 또는 base</td>
+<td>BRONZE가 가장 많음</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Party 클래스에 속한 엔티티 유형별 개수는?</td>
+<td>ontology_query_tool</td>
+<td>Customer 500 + Supplier 20</td>
+</tr>
+<tr>
+<td>4</td>
+<td>온톨로지에서 계층적 관계와 추상 클래스는?</td>
+<td>metadata_query_tool</td>
+<td>subcategory_of / Party, Transaction</td>
+</tr>
+<tr>
+<td>5</td>
+<td>신발의 상위 카테고리 경로를 알려줘</td>
+<td>get_ancestors_tool</td>
+<td>신발 &gt; 패션 &gt; 전체</td>
+</tr>
+<tr>
+<td>6</td>
+<td>패션 하위 전체 카테고리에서 재고가 부족한 상품은?</td>
+<td>expand_descendants_tool, base_query_tool</td>
+<td>로퍼 스탠다드 등</td>
+</tr>
+</tbody>
+</table></div>
+<p>6번이 하이라이트입니다. 에이전트가 <strong>계층 도구로 하위 카테고리를 먼저 찾고, 그 결과로 데이터를 조회</strong>합니다.</p>
+<h3>도전 과제</h3>
+<ol>
+<li>"VIP 고객이 가장 많이 산 카테고리는?"을 물어보고 사용된 도구를 확인해 보세요.</li>
+<li>새 클래스 <code>Carrier</code>(택배사)를 추가하려면 어떤 테이블과 관계가 필요할지 설계해 보세요.</li>
+<li>같은 질문을 BASE와 KG_MODEL 시맨틱 뷰에 각각 던져 SQL 차이를 비교해 보세요.</li>
+</ol><figure><img src="images/sf_agent_tools.png" alt="Agent Studio &gt; Configuration &gt; Tools: 도구마다 시맨틱 뷰와 웨어하우스, 도구 설명이 보인다" /><figcaption>Agent Studio &gt; Configuration &gt; Tools: 도구마다 시맨틱 뷰와 웨어하우스, 도구 설명이 보인다</figcaption></figure>
+<figure><img src="images/sf_agent_answer.png" alt="Agent Studio &gt; Preview: 계층 도구로 하위 카테고리를 먼저 찾고 재고를 조회한 답변" /><figcaption>Agent Studio &gt; Preview: 계층 도구로 하위 카테고리를 먼저 찾고 재고를 조회한 답변</figcaption></figure>
+  </section>
+  <section id="app">
+    <h2>Snowflake App Runtime (개념)</h2>
+<p>지금까지 만든 에이전트는 Snowsight에서 대화할 수 있습니다. 이 에이전트를 <strong>우리 팀 전용 웹 화면</strong>으로 제공하고 싶을 때 쓰는 것이 <strong>Snowflake App Runtime</strong>입니다.</p>
+<h3>7-1. App Runtime이란?</h3>
+<p>Snowflake 안에서 웹 애플리케이션을 만들고 배포하고 실행하는 플랫폼입니다. 앱이 Snowflake 계정 안에서 돌기 때문에, 별도 서버나 인증 시스템, 데이터 이동 없이 테이블과 에이전트에 바로 접근합니다.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>특징</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>인프라 없음</td>
+<td>서버, 도커, 자격 증명을 직접 준비하지 않음</td>
+</tr>
+<tr>
+<td>데이터 옆에서 실행</td>
+<td>별도 API 계층, ETL, 데이터 반출 없이 Snowflake 데이터를 직접 조회</td>
+</tr>
+<tr>
+<td>보안 상속</td>
+<td>SSO, 역할 기반 접근 제어(RBAC), 감사 로그를 그대로 사용. 호출한 사용자 권한으로 쿼리 실행 가능</td>
+</tr>
+<tr>
+<td>지원 언어</td>
+<td>Node.js(특히 Next.js), Python(Public Preview, 서버리스 컴퓨트만)</td>
+</tr>
+<tr>
+<td>제한</td>
+<td>정부 리전과 트라이얼 계정에서는 사용 불가</td>
+</tr>
+</tbody>
+</table></div>
+<h3>7-2. 구성 요소</h3>
+<ul>
+<li><strong>앱 서비스</strong>: 앱 하나는 데이터베이스와 스키마 안의 <code>APPLICATION SERVICE</code> 객체입니다. URL은 재배포해도 바뀌지 않습니다.</li>
+<li><strong>배포와 버전</strong>: 배포하면 코드가 계정에 업로드되고 <strong>Snowflake 안에서 빌드</strong>됩니다. 빌드마다 바뀌지 않는 새 버전이 생기며, 롤백은 앱이 가리키는 버전을 이전 것으로 돌리는 것입니다.</li>
+<li><strong>컴퓨트</strong>: 매니지드 컴퓨트(GA, 기본값)는 중지하기 전까지 계속 켜져 있습니다. 서버리스(Public Preview)는 첫 요청에 시작하고 유휴 시간 후 멈춥니다.</li>
+</ul>
+<h3>7-3. 만드는 방법 3가지</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>방법</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Snowsight Workspaces (Public Preview)</td>
+<td>브라우저에서 앱을 만들고 미리보기. 로컬 도구 불필요</td>
+</tr>
+<tr>
+<td>Cortex Code</td>
+<td><code>snowflake-apps</code> 스킬에 만들고 싶은 앱을 설명하면 프로젝트 생성, 데이터 연결, 배포까지 수행</td>
+</tr>
+<tr>
+<td>Snowflake CLI</td>
+<td>이미 있는 코드를 <code>snow app setup</code>, <code>snow app deploy</code>로 배포</td>
+</tr>
+</tbody>
+</table></div>
+<h3>7-4. Streamlit in Snowflake와의 차이</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Streamlit in Snowflake</th>
+<th>Snowflake App Runtime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>성격</td>
+<td>Python 중심, 틀이 정해진 가이드레일</td>
+<td>웹의 모든 기능을 쓰는 자유도</td>
+</tr>
+<tr>
+<td>적합한 용도</td>
+<td>대시보드, 데이터 탐색, 분석가 셀프서비스</td>
+<td>맞춤 UI, 여러 단계 워크플로, 풍부한 상호작용</td>
+</tr>
+<tr>
+<td>프런트엔드 코딩</td>
+<td>거의 불필요</td>
+<td>필요 (Next.js 등)</td>
+</tr>
+</tbody>
+</table></div>
+<h3>7-5. 이번 실습과 연결하면</h3>
+<p><code>RETAIL_SCM_AGENT</code>를 백엔드로 두고, App Runtime 앱이 질문을 받아 에이전트를 호출하는 <strong>전용 질의 화면</strong>을 만들 수 있습니다. 예를 들어 이런 화면을 생각해 볼 수 있습니다.
+- 질문 입력창과 답변 영역, 답변 아래에 "사용한 도구" 표시
+- 카테고리 계층을 트리로 보여주는 탐색 패널
+- 자주 묻는 질문 버튼 (위 6-3의 질문 6개)</p>
+<p>만드는 방법은 Cortex Code에 이렇게 요청하는 것으로 시작할 수 있습니다.</p>
+<pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>/snowflake-apps
+ONTOLOGY_HANDSON.HANDSON.RETAIL_SCM_AGENT 에이전트와 대화하는 웹 앱을 만들어줘.
+질문 입력창, 사용한 도구 표시, 자주 묻는 질문 버튼이 있어야 해.
+</code></pre>
+<blockquote>
+<p>이 장은 개념 설명입니다. 실제 앱 구현과 배포는 별도 실습으로 진행합니다.</p>
+</blockquote>
+<hr />
+<h2>정리 (선택)</h2>
+<p>실습이 끝나고 환경을 지우려면 아래 셀의 주석을 해제하고 실행합니다. <strong>ONTOLOGY_HANDSON 데이터베이스 전체가 삭제됩니다.</strong></p>
+<span class="step-label">SQL · cleanup</span><pre><button class="copy-btn" onclick="copyCode(this)">복사</button><code>-- DROP DATABASE IF EXISTS ONTOLOGY_HANDSON</code></pre>
+  </section>
+  <section id="cleanup">
+    <h2>정리 및 리소스</h2>
+
+<h3>리소스</h3>
+<ul>
+  <li><a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview" target="_blank">Snowflake 문서: 시맨틱 뷰</a></li>
+  <li><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents" target="_blank">Snowflake 문서: Cortex Agents</a></li>
+  <li><a href="https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code" target="_blank">Snowflake 문서: Cortex Code</a></li>
+</ul>
+
+  </section>
+
+</div>
+
+<footer>Ontology Hands-on &nbsp;|&nbsp; Snowflake Korea</footer>
+
+<script>
+function copyCode(btn) {
+  const code = btn.parentElement.querySelector('code');
+  navigator.clipboard.writeText(code.innerText).then(() => {
+    btn.textContent = '복사됨';
+    setTimeout(() => { btn.textContent = '복사'; }, 1500);
+  });
+}
+</script>
+</body>
+</html>
